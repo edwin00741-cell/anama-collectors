@@ -7,6 +7,8 @@ const serviceTracks = document.querySelectorAll(".service-media .media-track");
 const heroSlider = document.querySelector("[data-hero-slider]");
 const heroPrev = document.querySelector("[data-hero-prev]");
 const heroNext = document.querySelector("[data-hero-next]");
+const heroSlideA = document.querySelector("[data-hero-slide-a]");
+const heroSlideB = document.querySelector("[data-hero-slide-b]");
 const heroImages = [
   "url('/assets/images/generated/panama-collectors-hero-operacion-bancaria.webp')",
   "url('/assets/images/generated/investigacion-operativa-activos.webp')",
@@ -22,6 +24,7 @@ const bankLogos = [
   { name: "Global Bank", src: "/assets/banks/global-bank-clean.png" }
 ];
 let heroIndex = 0;
+let heroActiveLayer = "a";
 
 const updateHeader = () => {
   const scrolled = window.scrollY > 10;
@@ -52,13 +55,25 @@ const updateServiceTracks = () => {
       const maxShift = overflow;
       const y = (0.5 - progress) * maxShift;
       track.style.transform = `translate(-50%, -50%) translateY(${y}px)`;
-      return;
+    } else {
+      const overflow = Math.max(track.scrollWidth - media.clientWidth, 0);
+      const maxShift = overflow;
+      const x = (0.5 - progress) * maxShift;
+      track.style.transform = `translateY(-50%) translateX(${x}px)`;
     }
 
-    const overflow = Math.max(track.scrollWidth - media.clientWidth, 0);
-    const maxShift = overflow;
-    const x = (0.5 - progress) * maxShift;
-    track.style.transform = `translateY(-50%) translateX(${x}px)`;
+    const mediaCenter = media.getBoundingClientRect().left + media.clientWidth / 2;
+    let closestImage = null;
+    let closestDistance = Number.POSITIVE_INFINITY;
+    track.querySelectorAll("img").forEach((image) => {
+      const imageRect = image.getBoundingClientRect();
+      const distance = Math.abs(imageRect.left + imageRect.width / 2 - mediaCenter);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestImage = image;
+      }
+    });
+    track.querySelectorAll("img").forEach((image) => image.classList.toggle("is-focus", image === closestImage));
   });
 };
 
@@ -93,7 +108,20 @@ const closeDropdowns = () => {
 
 const updateHeroSlide = () => {
   if (!heroSlider) return;
-  heroSlider.style.setProperty("--hero-bg", heroImages[heroIndex]);
+  const nextLayer = heroActiveLayer === "a" ? heroSlideB : heroSlideA;
+  const currentLayer = heroActiveLayer === "a" ? heroSlideA : heroSlideB;
+  if (!nextLayer || !currentLayer) {
+    heroSlider.style.setProperty("--hero-bg", heroImages[heroIndex]);
+    return;
+  }
+
+  nextLayer.style.backgroundImage = heroImages[heroIndex];
+  nextLayer.classList.add("is-active");
+  currentLayer.classList.remove("is-active");
+  heroSlider.querySelector(".hero-copy")?.classList.remove("is-changing");
+  requestAnimationFrame(() => heroSlider.querySelector(".hero-copy")?.classList.add("is-changing"));
+  window.setTimeout(() => heroSlider.querySelector(".hero-copy")?.classList.remove("is-changing"), 700);
+  heroActiveLayer = heroActiveLayer === "a" ? "b" : "a";
 };
 
 let heroAutoplay;
@@ -107,6 +135,12 @@ const startHeroAutoplay = () => {
   if (!heroSlider || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   window.clearInterval(heroAutoplay);
   heroAutoplay = window.setInterval(nextHeroSlide, 5200);
+};
+
+const primeHeroLayers = () => {
+  heroSlideA?.style.setProperty("background-image", heroImages[0]);
+  heroSlideB?.style.setProperty("background-image", heroImages[1]);
+  heroSlideB?.classList.remove("is-active");
 };
 
 const renderBankLogo = (column, logo) => {
@@ -154,6 +188,7 @@ heroSlider?.addEventListener("mouseleave", startHeroAutoplay);
 heroSlider?.addEventListener("focusin", () => window.clearInterval(heroAutoplay));
 heroSlider?.addEventListener("focusout", startHeroAutoplay);
 
+primeHeroLayers();
 startHeroAutoplay();
 
 navToggle?.addEventListener("click", () => {

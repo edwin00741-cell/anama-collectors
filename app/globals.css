@@ -356,12 +356,27 @@ main,
 .home-reference-hero::before {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, rgba(255,255,255,.98), rgba(255,255,255,.78), rgba(255,255,255,.96)),
-    var(--hero-bg, url("/assets/visuals/visual-operations.svg")) center / cover;
-  filter: saturate(.82);
+  background: linear-gradient(90deg, rgba(255,255,255,.98), rgba(255,255,255,.78), rgba(255,255,255,.96));
   content: "";
   pointer-events: none;
+}
+
+.hero-slide-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+  filter: saturate(.82) contrast(.96);
+  opacity: 0;
+  transform: scale(1.045);
+  transition: opacity 900ms cubic-bezier(.22, 1, .36, 1), transform 1600ms cubic-bezier(.22, 1, .36, 1);
+  will-change: opacity, transform;
+}
+
+.hero-slide-layer.is-active {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .home-reference-hero::after {
@@ -380,6 +395,12 @@ main,
   z-index: 1;
   width: min(100%, 980px);
   max-width: 980px;
+  transition: opacity 500ms ease, transform 700ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.home-reference-hero .hero-copy.is-changing {
+  opacity: .72;
+  transform: translateY(8px);
 }
 
 .home-reference-hero .eyebrow {
@@ -1206,7 +1227,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
   display: flex;
   gap: 18px;
   will-change: transform;
-  transition: transform 80ms linear;
+  transition: transform 100ms linear;
 }
 
 .media-track.horizontal {
@@ -1233,6 +1254,28 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
   object-fit: cover;
   background: var(--white);
   box-shadow: 0 22px 44px rgba(20, 24, 31, 0.18);
+  opacity: .72;
+  transform: scale(.94) translateZ(0);
+  transition: opacity 500ms ease, transform 700ms cubic-bezier(.22, 1, .36, 1), box-shadow 500ms ease;
+  will-change: transform, opacity;
+}
+
+.media-track img:nth-child(2) {
+  opacity: .94;
+  transform: scale(1) translateZ(0);
+}
+
+.media-track img.is-focus {
+  opacity: 1;
+  transform: scale(1.025) translateZ(12px);
+  box-shadow: 0 30px 58px rgba(20, 24, 31, 0.22);
+}
+
+.media-track img:hover {
+  z-index: 1;
+  opacity: 1;
+  transform: scale(1.025) translateZ(18px);
+  box-shadow: 0 30px 58px rgba(20, 24, 31, 0.22);
 }
 
 .media-track.vertical img {
@@ -2541,6 +2584,12 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 
   .image-strip {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero-slide-layer,
+  .media-track img {
+    transition: none;
+    transform: none;
   }
 }
 

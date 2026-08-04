@@ -16,6 +16,8 @@ export function HomePage({ locale = "es" }: { locale?: Locale }) {
         data-hero-slider
         style={{ "--hero-bg": "url('/assets/images/generated/panama-collectors-hero-operacion-bancaria.webp')" } as React.CSSProperties}
       >
+        <div className="hero-slide-layer is-active" data-hero-slide-a aria-hidden="true" style={{ backgroundImage: "url('/assets/images/generated/panama-collectors-hero-operacion-bancaria.webp')" }} />
+        <div className="hero-slide-layer" data-hero-slide-b aria-hidden="true" style={{ backgroundImage: "url('/assets/images/generated/investigacion-operativa-activos.webp')" }} />
         <button className="hero-slider-arrow left" type="button" aria-label="Imagen anterior del hero" data-hero-prev>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" /></svg>
         </button>
@@ -100,7 +102,7 @@ export function HomePage({ locale = "es" }: { locale?: Locale }) {
                 </div>
               </div>
               <div className="service-media">
-                <div className={`media-track ${index === 1 ? "vertical" : "horizontal"}`}>
+                <div className={`media-track ${index === 1 ? "vertical" : "horizontal"}`} data-service-track>
                   <img loading="lazy" decoding="async" src={service.visual} alt={service.title} />
                   <img loading="lazy" decoding="async" src={service.pageVisual} alt={`Detalle de ${service.title}`} />
                   <img loading="lazy" decoding="async" src={service.supportVisuals[0]} alt={`Soporte operativo para ${service.title}`} />
